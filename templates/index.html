@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片分类与聊天</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            text-align: center;
+            font-size: 14px; /* 整体页面字体大小变小 */
+        }
+
+        h1 {
+            color: #333;
+            font-size: 20px; /* 标题字体大小变小 */
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 14px; /* 输入框字体大小变小 */
+        }
+
+        input[type="submit"] {
+            background-color: #007BFF;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px; /* 提交按钮字体大小变小 */
+        }
+
+        /* 整体布局容器样式 */
+      .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1000px; /* 可根据需要调整最大宽度 */
+            margin: 0 auto;
+            margin-top: 20px;
+        }
+
+        /* 图片结果显示区域样式 */
+        #图片结果 {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            width: 45%; /* 可根据需要微调占比 */
+            text-align: left;
+            white-space: pre-wrap;
+            border: 1px solid #007BFF;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* 对话显示区域样式 */
+        #对话记录 {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            width: 45%; /* 可根据需要微调占比 */
+            margin-top: 0;
+            text-align: left;
+            white-space: pre-wrap;
+            border: 1px solid #007BFF;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* 对话消息样式 */
+      .消息 {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px; /* 对话消息字体大小变小 */
+        }
+
+      .用户消息 {
+            background-color: #d9edf7;
+            align-self: flex-end;
+        }
+
+      .助手消息 {
+            background-color: #f5f5f5;
+        }
+
+        /* 删除按钮样式 */
+        #删除历史对话 {
+            background-color: #FF0000;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px; /* 删除按钮字体大小变小 */
+        }
+
+        /* 增加两个框之间的间距 */
+      .container > div:not(:last-child) {
+            margin-right: 30px;
+        }
+
+        /* 图片样式设置，使其缩小并在框内显示 */
+        #图片结果 img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>诊断咨询与医疗顾问</h1>
+
+    <!-- 图片上传表单 -->
+    <form action="http://localhost:5000/" method="post" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" id="图片上传" autofocus>
+        <input type="submit" value="上传图片">
+    </form>
+
+    <!-- 文本输入框与提交按钮用于与智谱AI交互 -->
+    <form action="http://localhost:5000/" method="post">
+        <input type="text" name="user_message" placeholder="提问">
+        <input type="submit" value="发送消息">
+    </form>
+
+    <div class="container">
+        <div id="图片结果">
+            {% if image_result %}
+                {{ image_result|safe }}
+            {% endif %}
+        </div>
+        <div id="对话记录">
+            {% if conversation_history %}
+                {{ conversation_history|safe }}
+            {% endif %}
+            {% if error_message %}
+                <p style="color: red;">{{ error_message }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <button id="删除历史对话">删除历史对话</button>
+
+    <script>
+        // 获取删除历史对话按钮
+        const 删除历史对话按钮 = document.getElementById('删除历史对话');
+
+        // 给删除历史对话按钮添加点击事件监听器
+        删除历史对话按钮.addEventListener('click', function () {
+            // 发送一个请求到后端来清除历史对话记录
+            // 这里使用 fetch API 发送一个 POST请求到 /clear_history 路由（需要在后端添加对应的路由处理函数）
+            fetch('http://localhost:5000/clear_history', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+          .then(response => response.json())
+          .then(data => {
+                    // 假设后端返回一个成功标志，这里根据标志来更新页面显示
+                    if (data.success) {
+                        // 清空对话历史显示区域
+                        document.getElementById('对话记录').innerHTML = '';
+                    }
+                })
+          .catch(error => console.error('Error:', error));
+        });
+    </script>
+</body>
+
+</html>
